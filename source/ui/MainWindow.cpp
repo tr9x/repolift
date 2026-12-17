@@ -464,10 +464,16 @@ void MainWindow::updateLayoutMode()
 void MainWindow::fillRecentMenu()
 {
     m_recentMenu->clear();
+    m_recentMenu->setToolTipsVisible(true);
     const QStringList recent = m_settings.get<QStringList>(keys::kRecentProjects, QStringList());
     for (const QString& path : recent) {
+        if (!QFileInfo(path).isDir()) {
+            continue;   // deleted, or on a disk that is not connected
+        }
+        // The path is in the label, so two folders with the same name can be told apart.
         const QString name = QFileInfo(path).fileName().isEmpty() ? path : QFileInfo(path).fileName();
-        QAction* action = m_recentMenu->addAction(icons::get(QStringLiteral("folder-open")), name);
+        QAction* action = m_recentMenu->addAction(icons::get(QStringLiteral("folder-open")),
+                                                  name + QStringLiteral("   ·   ") + QDir::toNativeSeparators(path));
         action->setToolTip(QDir::toNativeSeparators(path));
         action->setStatusTip(QDir::toNativeSeparators(path));
         connect(action, &QAction::triggered, this, [this, path] { openFolder(path); });
@@ -544,6 +550,9 @@ void MainWindow::openPalette()
 
     const QString recent = tr("Recent projects");
     for (const QString& path : m_settings.get<QStringList>(keys::kRecentProjects, QStringList())) {
+        if (!QFileInfo(path).isDir()) {
+            continue;
+        }
         entries.append({QFileInfo(path).fileName().isEmpty() ? path : QFileInfo(path).fileName(), shortPath(path), recent,
                         icons::get(QStringLiteral("folder-open")), path, [this, path] { openFolder(path); }});
     }

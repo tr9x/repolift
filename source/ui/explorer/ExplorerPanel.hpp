@@ -11,6 +11,7 @@
 
 #include <QElapsedTimer>
 #include <QFrame>
+#include <QHash>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -138,6 +139,9 @@ private:
     qsizetype m_historyIndex = -1;
     bool m_busy = false;
     bool m_locationLoaded = false;
+    bool m_locationReadable = true;   ///< asked once per folder, not on every row that arrives
+    mutable QHash<QString, bool> m_dirCache;   ///< folder exists? - answers of the file system, kept until the window is activated
+    [[nodiscard]] bool dirExists(const QString& path) const;
     bool m_completerReady = false;
 };
 

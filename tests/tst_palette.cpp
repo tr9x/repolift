@@ -34,6 +34,7 @@ private slots:
     void everyWordMustBeFound();
     void betterMatchesScoreHigher();
     void caseIsIgnored();
+    void accentsAreIgnored();
     void paletteFiltersAndRuns();
     void arrowKeysAndEscape();
 };
@@ -65,6 +66,16 @@ void TstPalette::caseIsIgnored()
 {
     QVERIFY(fuzzy::score(QStringLiteral("QT"), QStringLiteral("notatnik-qt")).has_value());
     QVERIFY(fuzzy::score(QStringLiteral("projekty"), QStringLiteral("~/PROJEKTY/x")).has_value());
+}
+
+void TstPalette::accentsAreIgnored()
+{
+    QVERIFY(fuzzy::score(QStringLiteral("lodz"), QStringLiteral("Łódź")).has_value());
+    QVERIFY(fuzzy::score(QStringLiteral("zolc"), QStringLiteral("Żółć")).has_value());
+    QVERIFY(fuzzy::score(QStringLiteral("cafe"), QStringLiteral("Café")).has_value());
+    QVERIFY(fuzzy::score(QStringLiteral("ŁÓDŹ"), QStringLiteral("lodz")).has_value());
+    QVERIFY(fuzzy::score(QStringLiteral("l"), QStringLiteral("x")).has_value() == false);
+    QVERIFY(fuzzy::score(QStringLiteral("ab"), QStringLiteral("a_____________________b")).value() > 0);   // never negative
 }
 
 void TstPalette::paletteFiltersAndRuns()

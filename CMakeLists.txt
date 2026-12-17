@@ -9,7 +9,7 @@ cmake_minimum_required(VERSION 3.25)
 
 # The single place where the version is defined. Bump it here, in PKGBUILD (pkgver) and nowhere else:
 # the executable, the window title, the status bar and the About tab all read it from here.
-project(RepoLift VERSION 1.3.0 DESCRIPTION "Upload, sync and release GitHub projects with SSH keys" LANGUAGES CXX)
+project(RepoLift VERSION 1.3.1 DESCRIPTION "Upload, sync and release GitHub projects with SSH keys" LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

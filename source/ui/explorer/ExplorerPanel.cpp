@@ -399,13 +399,13 @@ QList<Place> ExplorerPanel::places() const
 QString ExplorerPanel::detectProjectsFolder() const
 {
     const QString configured = m_settings->get<QString>(keys::kExplorerProjectsFolder);
-    if (!configured.isEmpty() && QFileInfo(configured).isDir()) {
+    if (!configured.isEmpty() && dirExists(configured)) {
         return cleanAbsolute(configured);
     }
     const QDir home(QDir::homePath());
     for (const QLatin1String name : kProjectFolderNames) {
         const QString candidate = home.filePath(name);
-        if (QFileInfo(candidate).isDir()) {
+        if (dirExists(candidate)) {
             return cleanAbsolute(candidate);
         }
     }
@@ -423,7 +423,7 @@ QList<Place> ExplorerPanel::buildPlaces() const
         }
         // The standard places exist only when the folder does; a place the user added stays even when its disk is
         // away at the moment (it is not touched here, so a stale network mount cannot hang the program).
-        if (!custom && !QFileInfo(clean).isDir()) {
+        if (!custom && !dirExists(clean)) {
             return;
         }
         seen.append(clean);
@@ -522,6 +522,7 @@ bool ExplorerPanel::setLocation(const QString& folder, bool remember)
     }
     const bool changed = clean != m_location;
     m_location = clean;
+    m_locationReadable = QFileInfo(clean).isReadable();   // once per navigation, not per arriving row
     if (remember && (changed || m_history.isEmpty())) {
         m_history = m_history.mid(0, m_historyIndex + 1);
         if (m_history.isEmpty() || m_history.last() != clean) {
@@ -589,12 +590,23 @@ void ExplorerPanel::updateNavigationButtons()
     m_up->setEnabled(canGoUp());
 }
 
+bool ExplorerPanel::dirExists(const QString& path) const
+{
+    const auto known = m_dirCache.constFind(path);
+    if (known != m_dirCache.cend()) {
+        return known.value();
+    }
+    const bool exists = QFileInfo(path).isDir();
+    m_dirCache.insert(path, exists);
+    return exists;
+}
+
 void ExplorerPanel::updateEmptyState()
 {
     if (m_tree == nullptr || m_treeStack == nullptr || m_location.isEmpty()) {
         return;
     }
-    if (!QFileInfo(m_location).isReadable()) {
+    if (!m_locationReadable) {
         m_emptyHint->setText(tr("This folder cannot be read."));
         m_treeStack->setCurrentWidget(m_emptyHint);
     } else if (m_locationLoaded && m_model->rowCount(m_tree->rootIndex()) == 0) {
@@ -651,6 +663,7 @@ void ExplorerPanel::setBusy(bool busy)
 
 void ExplorerPanel::onWindowActivated()
 {
+    m_dirCache.clear();   // folders may have appeared or gone while the user was in another program
     m_cache.expireOlderThan(std::chrono::seconds(10));
     m_tree->viewport()->update();   // painting asks the cache again for every row that is out of date
     refreshVolumes();
@@ -815,7 +828,7 @@ void ExplorerPanel::showFolderMenu(const QPoint& viewportPosition)
         QAction* terminal = menu->addAction(icons::get(QStringLiteral("utilities-terminal")), tr("Open terminal here"));
         connect(terminal, &QAction::triggered, this, [this, path] {
             // Konsole is the terminal of KDE Plasma; it is started detached in that folder and nothing is typed into it.
-            if (!QProcess::startDetached(QStringLiteral("konsole"), {QStringLiteral("--workdir"), path})) {
+            if (!QProcess::startDetached(QStringLiteral("konsole"), {QStringLiteral("--workdir=") + path})) {
                 emit statusMessage(tr("The terminal could not be opened."), kStatusMs);
             }
         });

@@ -9,7 +9,7 @@
 # track and the checksum can be SKIP; everything else is read straight from $startdir.
 
 pkgname=repolift
-pkgver=1.3.0
+pkgver=1.3.1
 pkgrel=1
 pkgdesc='Upload local folders to GitHub, sync changes and publish releases - with SSH keys only'
 arch=('x86_64' 'aarch64')

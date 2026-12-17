@@ -56,7 +56,9 @@ public:
 
         const QFontMetrics metrics(option.font);
         QFont small = option.font;
-        small.setPointSizeF(option.font.pointSizeF() * 0.88);
+        if (option.font.pointSizeF() > 0) {
+            small.setPointSizeF(option.font.pointSizeF() * 0.88);
+        }
         const QFontMetrics smallMetrics(small);
         const QString group = index.data(kGroupRole).toString();
         const qreal groupWidth = group.isEmpty() ? 0 : smallMetrics.horizontalAdvance(group) + 8;
@@ -115,6 +117,7 @@ CommandPalette::CommandPalette(QWidget* parent)
     m_list->setIconSize(QSize(22, 22));
     m_list->setSelectionMode(QAbstractItemView::SingleSelection);
     m_list->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    m_list->setMinimumHeight(kRowHeight * 8);
     m_list->setItemDelegate(new EntryDelegate(m_list));
     m_list->setMouseTracking(true);
     m_list->setFocusPolicy(Qt::NoFocus);   // the search box keeps the focus; arrow keys are forwarded
@@ -217,8 +220,6 @@ void CommandPalette::activateCurrent()
 
 void CommandPalette::popup()
 {
-    m_search->clear();
-    refill();
     const QWidget* anchor = parentWidget() != nullptr ? parentWidget()->window() : nullptr;
     const QRect area = anchor != nullptr ? anchor->geometry() : (screen() != nullptr ? screen()->availableGeometry() : QRect());
     adjustSize();
@@ -240,6 +241,13 @@ bool CommandPalette::eventFilter(QObject* watched, QEvent* event)
                 m_list->setCurrentRow((m_list->currentRow() + step + rows) % rows);
             }
             return true;
+        case Qt::Key_Home:
+        case Qt::Key_End:
+            if (rows > 0 && (key->modifiers() & Qt::ControlModifier)) {
+                m_list->setCurrentRow(key->key() == Qt::Key_Home ? 0 : rows - 1);
+                return true;
+            }
+            break;
         case Qt::Key_PageDown:
         case Qt::Key_PageUp:
             if (rows > 0) {

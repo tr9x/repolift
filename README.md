@@ -5,7 +5,7 @@ na GitHuba: tworzy repozytorium, robi pierwszy commit, synchronizuje zmiany i pu
 Pliki trafiają na GitHuba **wyłącznie przez klucz SSH** – żadnych haseł i żadnego tokena w adresie `git remote`.
 
 - Autor: **Z3r[0x30]**
-- Wersja: **1.3.0**
+- Wersja: **1.3.1**
 - Technologia: C++20, Qt 6 (Widgets), CMake + Ninja
 - Interfejs: polski (domyślnie) i angielski – przełączany w locie, bez restartu
 - Licencja: **GNU GPLv3** (patrz plik `LICENSE`)
@@ -186,7 +186,7 @@ makepkg -si
 ```
 
 `makepkg` zbuduje program z lokalnych plików (nie potrzebuje internetu ani zdalnego repozytorium), utworzy pakiet
-`repolift-1.3.0-1-x86_64.pkg.tar.zst` i – dzięki `-i` – od razu go zainstaluje (poprosi o hasło `sudo`).
+`repolift-1.3.1-1-x86_64.pkg.tar.zst` i – dzięki `-i` – od razu go zainstaluje (poprosi o hasło `sudo`).
 
 Krok 2. Znajdź **RepoLift** w menu aplikacji (kategoria Programowanie) albo uruchom w terminalu:
 
@@ -458,6 +458,7 @@ Dziękuję!
 
 | Wersja | Zmiany |
 |---|---|
+| **1.3.1** | Poprawki po przeglądzie kodu: wyszukiwanie w palecie ignoruje polskie znaki („lodz” znajdzie „Łódź”), wyższa lista wyników, menu „Ostatnie” pokazuje ścieżki i pomija usunięte foldery, przycisk klonowania sprawdza zapis w folderze, mniej odczytów dysku w głównym wątku Eksploratora. |
 | **1.3.0** | Przycisk **Ostatnie** w pasku okna (lista ostatnich projektów, wyczyszczenie listy). W menu folderu w Eksploratorze: **Otwórz terminal tutaj** (Konsole, gdy jest zainstalowana). |
 | **1.2.0** | Paleta poleceń `Ctrl+K` (strony, akcje, ostatnie projekty, wyszukiwanie z literówkami). Przycisk **Użyj folderu z Eksploratora** przy klonowaniu repozytorium. |
 | **1.1.0** | **Eksplorator folderów i nowa nawigacja.** Panel po lewej (tylko do odczytu) z miejscami, klikalną ścieżką, drzewem folderów i stanem git każdego projektu (zmiany, do wysłania, do pobrania, tylko lokalnie) – nie trzeba już przenosić folderów. Pasek projektu zastępuje ramkę przeciągania i listę ostatnich projektów. Zwężany pasek nawigacji, `Ctrl+B`, zapamiętywana szerokość panelu, większe okno startowe. Pytanie o potwierdzenie przy zmianie projektu z niezapisanym opisem. |

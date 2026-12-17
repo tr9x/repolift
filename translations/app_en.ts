@@ -3180,6 +3180,10 @@ Do you really want to send them?</translation>
         <source>Clone into the folder that is shown in the Explorer panel</source>
         <translation>Clone into the folder that is shown in the Explorer panel</translation>
     </message>
+    <message>
+        <source>This folder cannot be used: it does not exist or you cannot write to it.</source>
+        <translation>This folder cannot be used: it does not exist or you cannot write to it.</translation>
+    </message>
 </context>
 <context>
     <name>rl::SettingsPage</name>

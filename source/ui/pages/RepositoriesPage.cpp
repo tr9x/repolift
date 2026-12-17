@@ -628,8 +628,12 @@ void RepositoriesPage::updateCloneState()
 
 void RepositoriesPage::setCloneParent(const QString& folder)
 {
+    if (m_busy) {
+        return;
+    }
     const QFileInfo info(folder);
-    if (!info.isDir()) {
+    if (!info.isDir() || !info.isWritable()) {
+        m_ctx.notifier->status(tr("This folder cannot be used: it does not exist or you cannot write to it."), 8000);
         return;
     }
     m_cloneParent = QDir::cleanPath(info.absoluteFilePath());
@@ -678,11 +682,12 @@ void RepositoriesPage::cloneSelected()
 
     m_busy = true;
     updateDetails();
-    m_ctx.git->clone(repo.sshUrl, m_cloneParent, repo.name, this, [this, repo, target](const ProcessResult& result) {
+    const QString parentFolder = m_cloneParent;   // the folder this clone was started in, whatever happens meanwhile
+    m_ctx.git->clone(repo.sshUrl, parentFolder, repo.name, this, [this, repo, target, parentFolder](const ProcessResult& result) {
         m_busy = false;
         if (!result.succeeded) {
             FixContext context;
-            context.repoPath = m_cloneParent;
+            context.repoPath = parentFolder;
             m_ctx.fixes->report(tr("Cloning"), result.combinedOutput(), context);
             updateDetails();
             return;
